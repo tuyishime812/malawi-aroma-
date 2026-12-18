@@ -46,7 +46,12 @@ export default function CheckoutPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           customer: form,
-          items: items.map((i) => ({ id: i.id, name: i.name, price: i.price, qty: i.qty })),
+          items: items.map((i) => ({
+            id: i.id,
+            name: i.size ? `${i.name} (${i.size})` : i.name,
+            price: i.price,
+            qty: i.qty,
+          })),
           paymentMethod,
           notes: form.notes,
         }),
@@ -165,9 +170,9 @@ export default function CheckoutPage() {
             ) : (
               <div className="summary-items">
                 {items.map((item) => (
-                  <div className="summary-line" key={item.id}>
+                  <div className="summary-line" key={item.key || item.id}>
                     <div>
-                      <div style={{ fontWeight: 500 }}>{item.name}</div>
+                      <div style={{ fontWeight: 500 }}>{item.name}{item.size ? ` (${item.size})` : ""}</div>
                       <div className="meta">Qty {item.qty} × {fmtMWK(item.price)}</div>
                     </div>
                     <div style={{ fontWeight: 600 }}>{fmtMWK(item.price * item.qty)}</div>

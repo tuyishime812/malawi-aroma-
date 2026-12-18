@@ -12,6 +12,7 @@ export default function AdminStaffPage() {
   const [notice, setNotice] = useState("");
   const [form, setForm] = useState(empty);
   const [saving, setSaving] = useState(false);
+  const [editingId, setEditingId] = useState(null);
 
   async function load() {
     try {
@@ -35,24 +36,37 @@ export default function AdminStaffPage() {
 
   useEffect(() => { load(); }, []);
 
-  async function addStaff(e) {
+  function startEdit(member) {
+    setEditingId(member.id);
+    setForm({ name: member.name || "", phone: member.phone || "", role: member.role || "Rider", active: member.active !== false });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function cancelEdit() {
+    setEditingId(null);
+    setForm(empty);
+  }
+
+  async function save(e) {
     e.preventDefault();
     setSaving(true);
     setError("");
     try {
-      const res = await fetch("/api/admin/staff", {
-        method: "POST",
+      const url = editingId ? `/api/admin/staff/${editingId}` : "/api/admin/staff";
+      const method = editingId ? "PATCH" : "POST";
+      const res = await fetch(url, {
+        method,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(form),
       });
       const json = await res.json();
-      if (!res.ok) throw new Error(json.error || "Failed to add staff");
-      setStaff((prev) => [...prev, json.staff]);
-      setForm(empty);
-      setNotice("Delivery staff member added.");
+      if (!res.ok) throw new Error(json.error || "Failed to save staff");
+      setNotice(editingId ? "Staff member updated." : "Delivery staff member added.");
       setTimeout(() => setNotice(""), 2000);
+      cancelEdit();
+      await load();
     } catch (err) {
-      setError(err.message || "Failed to add staff");
+      setError(err.message || "Failed to save staff");
     } finally {
       setSaving(false);
     }
@@ -80,6 +94,7 @@ export default function AdminStaffPage() {
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Delete failed");
       setStaff((prev) => prev.filter((s) => s.id !== member.id));
+      if (editingId === member.id) cancelEdit();
     } catch (err) {
       setError(err.message || "Delete failed");
     }
@@ -97,7 +112,7 @@ export default function AdminStaffPage() {
       <div className="admin-top">
         <div>
           <h1>Delivery staff</h1>
-          <p>Add and manage the people who deliver Aroma Malawi orders.</p>
+          <p>Add, edit, and manage the people who deliver Aroma Malawi orders.</p>
         </div>
         <button className="btn small ghost" onClick={load} type="button">{loading ? "Refreshing..." : "Refresh"}</button>
       </div>
@@ -107,9 +122,9 @@ export default function AdminStaffPage() {
 
       <div className="admin-grid" style={{ gridTemplateColumns: "minmax(0, 420px) minmax(0, 1fr)" }}>
         <div className="panel-card">
-          <h2>Add staff member</h2>
-          <p className="sub">Create a delivery person you can assign to orders.</p>
-          <form onSubmit={addStaff}>
+          <h2>{editingId ? "Edit staff member" : "Add staff member"}</h2>
+          <p className="sub">{editingId ? "Update staff details and save." : "Create a delivery person you can assign to orders."}</p>
+          <form onSubmit={save}>
             <div className="field">
               <label htmlFor="sname">Full name *</label>
               <input id="sname" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="e.g. Kondwani Mkandawire" required />
@@ -127,9 +142,12 @@ export default function AdminStaffPage() {
                 <option>Dispatcher</option>
               </select>
             </div>
-            <button className="btn" type="submit" disabled={saving} style={{ width: "100%" }}>
-              {saving ? "Adding..." : "Add staff member"}
-            </button>
+            <div style={{ display: "flex", gap: 10 }}>
+              <button className="btn" type="submit" disabled={saving} style={{ width: editingId ? "auto" : "100%" }}>
+                {saving ? "Saving..." : editingId ? "Save changes" : "Add staff member"}
+              </button>
+              {editingId ? <button className="btn ghost" type="button" onClick={cancelEdit}>Cancel</button> : null}
+            </div>
           </form>
         </div>
 
@@ -158,6 +176,7 @@ export default function AdminStaffPage() {
                         <span className="pill confirmed">{deliveredCount(s.id)} delivered</span>
                       </div>
                       <div className="staff-foot">
+                        <button className="link-btn" type="button" onClick={() => startEdit(s)}>Edit</button>
                         <button className="link-btn" type="button" onClick={() => toggleActive(s)}>
                           {s.active ? "Set inactive" : "Set active"}
                         </button>

@@ -20,15 +20,15 @@ export default function CartDrawer() {
             <p className="empty">Your cart is empty. Add a fragrance to start your order.</p>
           ) : (
             items.map((item) => (
-              <div className="line" key={item.id}>
+              <div className="line" key={item.key || item.id}>
                 <div className="t">
                   <b>{item.name}</b>
-                  <small>{fmtMWK(item.price)}</small>
+                  <small>{item.size ? `${item.size} · ` : ""}{fmtMWK(item.price)}</small>
                 </div>
                 <div className="qty">
-                  <button type="button" aria-label={`Reduce ${item.name}`} onClick={() => setQty(item.id, item.qty - 1)}>−</button>
+                  <button type="button" aria-label={`Reduce ${item.name}`} onClick={() => setQty(item.key || item.id, item.qty - 1)}>−</button>
                   <span>{item.qty}</span>
-                  <button type="button" aria-label={`Increase ${item.name}`} onClick={() => setQty(item.id, item.qty + 1)}>+</button>
+                  <button type="button" aria-label={`Increase ${item.name}`} onClick={() => setQty(item.key || item.id, item.qty + 1)}>+</button>
                 </div>
               </div>
             ))

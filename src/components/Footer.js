@@ -1,12 +1,13 @@
 import Link from "next/link";
 
-export default function Footer() {
+export default function Footer({ settings = {} }) {
+  const brand = settings.brandName || "Aroma Malawi Perfumes";
   return (
     <footer>
       <div className="fg">
         <div>
-          <b className="fl">Aroma Malawi Perfumes</b>
-          <p>Fine fragrances, blended in Malawi. Inspired by the lake, the land, and the warmth of home.</p>
+          <b className="fl">{brand}</b>
+          <p>{settings.tagline || "Fine fragrances, blended in Malawi."} Inspired by the lake, the land, and the warmth of home.</p>
         </div>
         <div>
           <b>Shop</b>
@@ -16,18 +17,18 @@ export default function Footer() {
         </div>
         <div>
           <b>Support</b>
-          <span>Delivery information</span>
-          <span>Returns</span>
+          <span>{settings.deliveryText || "We deliver across Malawi"}</span>
+          <span>{settings.paymentText || "Airtel Money, TNM Mpamba, card or cash on delivery"}</span>
           <span>Contact us</span>
         </div>
         <div>
           <b>Visit</b>
-          <span>Lilongwe, Malawi</span>
-          <span>Mon to Sat, 8am to 5pm</span>
-          <span>+265 991 000 000</span>
+          <span>{settings.location || "Lilongwe, Malawi"}</span>
+          <span>{settings.hours || "Mon to Sat, 8am to 5pm"}</span>
+          <span>{settings.phone || "+265 991 000 000"}</span>
         </div>
       </div>
-      <p className="cp">© 2026 Aroma Malawi Perfumes. All rights reserved.</p>
+      <p className="cp">© 2026 {brand}. All rights reserved.</p>
     </footer>
   );
 }

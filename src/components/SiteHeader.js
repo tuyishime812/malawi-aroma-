@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useCart } from "./CartContext";
 import CartDrawer from "./CartDrawer";
 
-export default function SiteHeader() {
+export default function SiteHeader({ brandName = "Aroma Malawi Perfumes" }) {
   const pathname = usePathname();
   const { count, openCart } = useCart();
   const onShop = pathname === "/";
@@ -16,7 +16,7 @@ export default function SiteHeader() {
       <header className="site-header">
         <Link className="brand" href="/">
           <i className="brand-mark" aria-hidden="true" />
-          <span>Aroma Malawi Perfumes</span>
+          <span>{brandName}</span>
         </Link>
         <nav className="main-nav" aria-label="Main">
           <Link href="/" className={onShop ? "on" : ""}>Shop</Link>

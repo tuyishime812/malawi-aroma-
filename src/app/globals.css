@@ -298,3 +298,9 @@ footer { background: #08262b; color: #c9dcdc; padding: 48px clamp(16px, 4vw, 48p
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition-duration: .01s !important; scroll-behavior: auto !important; }
 }
+
+/* Product modal */
+.product-modal-grid { }
+@media (max-width: 820px) {
+  .product-modal-grid { grid-template-columns: 1fr !important; }
+}

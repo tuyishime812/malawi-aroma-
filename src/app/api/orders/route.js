@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
-import { createOrder, listOrders } from "@/lib/db";
-import { getProduct } from "@/lib/products";
+import { createOrder, listOrders, listProducts } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
 
 export async function GET() {
@@ -24,12 +23,13 @@ export async function POST(request) {
     }
 
     // Validate items against product catalog (server-side price truth)
+    const products = await listProducts();
     const normalized = [];
     for (const it of items) {
-      const product = getProduct(it.id);
+      const product = products.find((p) => String(p.id) === String(it.id));
       if (!product) return NextResponse.json({ error: `Invalid product: ${it.id}` }, { status: 400 });
       const qty = Math.max(1, Math.min(20, Number(it.qty) || 1));
-      normalized.push({ id: product.id, name: product.name, price: product.price, qty });
+      normalized.push({ id: product.id, name: product.name, price: Number(product.price), qty });
     }
 
     const order = await createOrder({

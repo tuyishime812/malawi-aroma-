@@ -6,9 +6,11 @@ import { usePathname, useRouter } from "next/navigation";
 const links = [
   { href: "/admin", label: "Overview", exact: true },
   { href: "/admin/orders", label: "Orders" },
+  { href: "/admin/products", label: "Products" },
   { href: "/admin/deliveries", label: "Deliveries" },
   { href: "/admin/staff", label: "Delivery staff" },
   { href: "/admin/finance", label: "Finance" },
+  { href: "/admin/settings", label: "Website content" },
 ];
 
 export default function AdminShell({ children }) {

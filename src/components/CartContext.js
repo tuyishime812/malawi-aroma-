@@ -38,24 +38,37 @@ export function CartProvider({ children }) {
       open,
       openCart: () => setOpen(true),
       closeCart: () => setOpen(false),
-      addItem(product, qty = 1) {
+      addItem(product, qty = 1, options = {}) {
+        const size = options.size || "50 ml";
+        const key = `${product.id}__${size}`;
+        const price = Number(options.price ?? product.price);
         setItems((prev) => {
-          const found = prev.find((p) => p.id === product.id);
+          const found = prev.find((p) => p.key === key);
           if (found) {
-            return prev.map((p) => (p.id === product.id ? { ...p, qty: p.qty + qty } : p));
+            return prev.map((p) => (p.key === key ? { ...p, qty: p.qty + qty } : p));
           }
-          return [...prev, { id: product.id, name: product.name, price: product.price, qty, accent: product.accent, accentDeep: product.accentDeep }];
+          return [...prev, {
+            key,
+            id: product.id,
+            name: product.name,
+            price,
+            qty,
+            size,
+            image: product.image || "",
+            accent: product.accent,
+            accentDeep: product.accentDeep,
+          }];
         });
         setOpen(true);
       },
-      setQty(id, qty) {
+      setQty(key, qty) {
         setItems((prev) => {
-          if (qty <= 0) return prev.filter((p) => p.id !== id);
-          return prev.map((p) => (p.id === id ? { ...p, qty } : p));
+          if (qty <= 0) return prev.filter((p) => (p.key || p.id) !== key);
+          return prev.map((p) => ((p.key || p.id) === key ? { ...p, qty } : p));
         });
       },
-      removeItem(id) {
-        setItems((prev) => prev.filter((p) => p.id !== id));
+      removeItem(key) {
+        setItems((prev) => prev.filter((p) => (p.key || p.id) !== key));
       },
       clear() {
         setItems([]);

@@ -2,7 +2,7 @@ import Link from "next/link";
 import SiteHeader from "@/components/SiteHeader";
 import Footer from "@/components/Footer";
 import OrderWhatsAppPrompt from "@/components/OrderWhatsAppPrompt";
-import { getOrder } from "@/lib/db";
+import { getOrder, getSettings } from "@/lib/db";
 import { fmtMWK, fmtDate } from "@/lib/format";
 import { sellerWhatsAppUrl } from "@/lib/whatsapp";
 
@@ -28,12 +28,12 @@ function paymentLabel(s) {
 const STEPS = ["pending", "confirmed", "processing", "out_for_delivery", "delivered"];
 
 export default async function OrderPage({ params, searchParams }) {
-  const order = await getOrder(params.id);
+  const [order, settings] = await Promise.all([getOrder(params.id), getSettings()]);
   const placed = searchParams?.placed === "1";
   const payment = searchParams?.payment;
   const whatsapp = searchParams?.whatsapp === "1";
 
-  const whatsappUrl = order ? sellerWhatsAppUrl(order) : "#";
+  const whatsappUrl = order ? sellerWhatsAppUrl(order, settings?.whatsappNumber) : "#";
   const currentStep = order ? Math.max(0, STEPS.indexOf(order.status)) : 0;
 
   return (

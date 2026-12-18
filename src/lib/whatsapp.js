@@ -36,7 +36,8 @@ export function buildOrderWhatsAppMessage(order) {
     .join("\n");
 }
 
-export function sellerWhatsAppUrl(order) {
+export function sellerWhatsAppUrl(order, numberOverride) {
   const text = buildOrderWhatsAppMessage(order);
-  return `https://wa.me/${SELLER_WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
+  const number = String(numberOverride || SELLER_WHATSAPP_NUMBER).replace(/[^\d]/g, "") || SELLER_WHATSAPP_NUMBER;
+  return `https://wa.me/${number}?text=${encodeURIComponent(text)}`;
 }
